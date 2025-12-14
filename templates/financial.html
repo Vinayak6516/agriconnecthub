@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Management - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-wallet text-success"></i> Financial Management</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-success">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Income</h6>
+                    <h2 class="text-success">₹{{ "{:,.2f}".format(income) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-danger">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Total Expenses</h6>
+                    <h2 class="text-danger">₹{{ "{:,.2f}".format(expenses) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-{{ 'success' if profit >= 0 else 'danger' }}">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Net Profit</h6>
+                    <h2 class="text-{{ 'success' if profit >= 0 else 'danger' }}">₹{{ "{:,.2f}".format(profit) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if records %}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0">Financial Overview</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="financialChart" height="80"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Add Transaction</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_financial_record') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" name="type" required onchange="updateCategories(this)">
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" name="category" id="categorySelect" required>
+                                <option value="Crop Sale">Crop Sale</option>
+                                <option value="Livestock Sale">Livestock Sale</option>
+                                <option value="Government Subsidy">Government Subsidy</option>
+                                <option value="Other Income">Other Income</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="amount" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date</label>
+                            <input type="date" class="form-control" name="date" required value="{{ now.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add Transaction</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Transaction History</h5>
+                </div>
+                <div class="card-body">
+                    {% if records %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for record in records %}
+                                    <tr>
+                                        <td>{{ record.date.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if record.type == 'income' else 'danger' }}">
+                                                {{ record.type|title }}
+                                            </span>
+                                        </td>
+                                        <td>{{ record.category }}</td>
+                                        <td class="text-{{ 'success' if record.type == 'income' else 'danger' }}">
+                                            {{ '+' if record.type == 'income' else '-' }}₹{{ "{:,.2f}".format(record.amount) }}
+                                        </td>
+                                        <td>{{ record.description or '-' }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-wallet fa-4x text-muted mb-3"></i>
+                            <p class="text-muted">No transactions recorded yet. Add your first transaction to start tracking finances.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const incomeCategories = [
+    'Crop Sale', 'Livestock Sale', 'Dairy Products', 'Government Subsidy', 'Other Income'
+];
+
+const expenseCategories = [
+    'Seeds', 'Fertilizers', 'Pesticides', 'Labor', 'Equipment', 'Irrigation', 
+    'Transportation', 'Land Lease', 'Other Expense'
+];
+
+function updateCategories(select) {
+    const categorySelect = document.getElementById('categorySelect');
+    const categories = select.value === 'income' ? incomeCategories : expenseCategories;
+    
+    categorySelect.innerHTML = categories.map(cat => 
+        `<option value="${cat}">${cat}</option>`
+    ).join('');
+}
+
+{% if records %}
+const ctx = document.getElementById('financialChart').getContext('2d');
+
+const incomeData = {{ income }};
+const expenseData = {{ expenses }};
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Income', 'Expenses', 'Profit'],
+        datasets: [{
+            label: 'Amount (₹)',
+            data: [incomeData, expenseData, {{ profit }}],
+            backgroundColor: [
+                'rgba(40, 167, 69, 0.8)',
+                'rgba(220, 53, 69, 0.8)',
+                {{ "'rgba(40, 167, 69, 0.8)'" if profit >= 0 else "'rgba(220, 53, 69, 0.8)'" }}
+            ],
+            borderColor: [
+                'rgb(40, 167, 69)',
+                'rgb(220, 53, 69)',
+                {{ "'rgb(40, 167, 69)'" if profit >= 0 else "'rgb(220, 53, 69)'" }}
+            ],
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

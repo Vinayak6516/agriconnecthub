@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Land Management - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-map-marked-alt text-success"></i> Land Information Management</h1>
+    
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Add New Land Parcel</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('add_land') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Land Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Area (acres)</label>
+                            <input type="number" step="0.01" class="form-control" name="area" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Soil Type</label>
+                            <select class="form-select" name="soil_type" required>
+                                <option value="">Select soil type</option>
+                                <option value="Clay">Clay</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Silty">Silty</option>
+                                <option value="Peaty">Peaty</option>
+                                <option value="Chalky">Chalky</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Current Crop</label>
+                            <input type="text" class="form-control" name="current_crop">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Add Land</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Your Land Parcels</h5>
+                </div>
+                <div class="card-body">
+                    {% if lands %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Location</th>
+                                        <th>Area (acres)</th>
+                                        <th>Soil Type</th>
+                                        <th>Current Crop</th>
+                                        <th>Added On</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for land in lands %}
+                                    <tr>
+                                        <td><strong>{{ land.name }}</strong></td>
+                                        <td>{{ land.location }}</td>
+                                        <td>{{ land.area }}</td>
+                                        <td><span class="badge bg-secondary">{{ land.soil_type }}</span></td>
+                                        <td>{{ land.current_crop or '-' }}</td>
+                                        <td>{{ land.created_at.strftime('%Y-%m-%d') }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-info">
+                            <strong>Total Land:</strong> {{ lands|sum(attribute='area') }} acres across {{ lands|length }} parcels
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-map-marked-alt fa-4x text-muted mb-3"></i>
+                            <p class="text-muted">No land parcels added yet. Use the form to add your first parcel.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

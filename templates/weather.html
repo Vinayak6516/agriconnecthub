@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Information - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-cloud-sun text-success"></i> Weather Information</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <div class="input-group input-group-lg">
+                <input type="text" id="cityInput" class="form-control" placeholder="Enter city name" value="New Delhi">
+                <button class="btn btn-success" onclick="getWeather()">
+                    <i class="fas fa-search"></i> Get Weather
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="weatherData" style="display: none;">
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Current Weather</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <h2 id="cityName" class="mb-3"></h2>
+                        <div class="display-1 mb-3">
+                            <i id="weatherIcon" class="fas fa-cloud-sun text-warning"></i>
+                        </div>
+                        <h1 class="display-3 fw-bold" id="temperature"></h1>
+                        <p class="lead" id="condition"></p>
+                        <hr>
+                        <div class="row text-start">
+                            <div class="col-6 mb-2">
+                                <i class="fas fa-tint text-info"></i> <strong>Humidity:</strong>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <span id="humidity"></span>
+                            </div>
+                            <div class="col-6">
+                                <i class="fas fa-wind text-success"></i> <strong>Wind Speed:</strong>
+                            </div>
+                            <div class="col-6">
+                                <span id="windSpeed"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">5-Day Forecast</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="forecast" class="row g-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="demoAlert" class="alert alert-warning" style="display: none;">
+            <i class="fas fa-info-circle"></i> <strong>Note:</strong> Using web-scraped weather data. Data updates may vary based on source availability.
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Agricultural Advisory</h5>
+            </div>
+            <div class="card-body">
+                <div id="advisory"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function getWeather() {
+    const city = document.getElementById('cityInput').value;
+    if (!city) {
+        alert('Please enter a city name');
+        return;
+    }
+
+    fetch(`/api/weather/${encodeURIComponent(city)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error: ' + data.error);
+                return;
+            }
+
+            document.getElementById('cityName').textContent = data.city;
+            document.getElementById('temperature').textContent = data.temperature + '°C';
+            document.getElementById('condition').textContent = data.condition;
+            document.getElementById('humidity').textContent = data.humidity + '%';
+            document.getElementById('windSpeed').textContent = data.wind_speed + ' km/h';
+
+            const forecastHtml = data.forecast.map(day => `
+                <div class="col-md-4 col-lg">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h6>${day.day}</h6>
+                            <i class="fas fa-cloud-sun fa-2x text-warning my-2"></i>
+                            <p class="mb-0 fw-bold">${day.temp}°C</p>
+                            <small class="text-muted">${day.condition}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('forecast').innerHTML = forecastHtml;
+
+            let advisory = '<ul class="mb-0">';
+            if (data.temperature > 30) {
+                advisory += '<li>High temperature - ensure adequate irrigation</li>';
+                advisory += '<li>Consider heat-resistant crop varieties</li>';
+            }
+            if (data.humidity > 70) {
+                advisory += '<li>High humidity - watch for fungal diseases</li>';
+                advisory += '<li>Ensure good air circulation in crops</li>';
+            }
+            if (data.condition.toLowerCase().includes('rain')) {
+                advisory += '<li>Rainfall expected - postpone spraying operations</li>';
+                advisory += '<li>Check drainage systems</li>';
+            }
+            if (advisory === '<ul class="mb-0">') {
+                advisory += '<li>Weather conditions are favorable for farming activities</li>';
+            }
+            advisory += '</ul>';
+            document.getElementById('advisory').innerHTML = advisory;
+
+            document.getElementById('weatherData').style.display = 'block';
+            document.getElementById('demoAlert').style.display = data.demo ? 'block' : 'none';
+        })
+        .catch(error => {
+            alert('Error fetching weather data');
+            console.error(error);
+        });
+}
+
+window.onload = () => getWeather();
+</script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold text-white mb-4">AgriSmart</h1>
+                <p class="lead text-white mb-4">Comprehensive Farm Management Platform for Modern Farmers</p>
+                <p class="text-white-50 mb-4">Manage your farmland, monitor weather, detect plant diseases, track finances, and make data-driven decisions all in one place.</p>
+                <a href="#features" class="btn btn-light btn-lg">Explore Features</a>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600&h=400&fit=crop" alt="Agriculture" class="img-fluid rounded shadow-lg">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5" id="features">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold">Platform Features</h2>
+        <p class="lead text-muted">Everything you need to manage your farm efficiently</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h5 class="card-title">Land Information</h5>
+                    <p class="card-text">Track and manage your farmland parcels with detailed information about location, area, soil type, and current crops.</p>
+                    <a href="{{ url_for('land') }}" class="btn btn-outline-success">Manage Land</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h5 class="card-title">Weather Information</h5>
+                    <p class="card-text">Get real-time weather updates and 5-day forecasts to plan your agricultural activities effectively.</p>
+                    <a href="{{ url_for('weather') }}" class="btn btn-outline-success">Check Weather</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-tractor"></i>
+                    </div>
+                    <h5 class="card-title">Land Preparation</h5>
+                    <p class="card-text">Get expert guidance on land preparation techniques based on your soil type and target crops.</p>
+                    <a href="{{ url_for('land_preparation') }}" class="btn btn-outline-success">View Guide</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-disease"></i>
+                    </div>
+                    <h5 class="card-title">Disease Detection</h5>
+                    <p class="card-text">Upload plant images to detect diseases using AI and get treatment recommendations instantly.</p>
+                    <a href="{{ url_for('disease_detection') }}" class="btn btn-outline-success">Detect Disease</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h5 class="card-title">Seed & Fertilizer</h5>
+                    <p class="card-text">Get personalized recommendations for the best seeds and fertilizers for your crops and soil type.</p>
+                    <a href="{{ url_for('recommendations') }}" class="btn btn-outline-success">Get Recommendations</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h5 class="card-title">Government Schemes</h5>
+                    <p class="card-text">Browse and search agricultural government schemes and subsidies available for farmers.</p>
+                    <a href="{{ url_for('schemes') }}" class="btn btn-outline-success">View Schemes</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-sync-alt"></i>
+                    </div>
+                    <h5 class="card-title">Crop Rotation</h5>
+                    <p class="card-text">Plan sustainable crop rotation patterns to improve soil health and maximize yields.</p>
+                    <a href="{{ url_for('crop_rotation') }}" class="btn btn-outline-success">Plan Rotation</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <h5 class="card-title">Crop Calendar</h5>
+                    <p class="card-text">View planting and harvesting schedules for different crops throughout the year.</p>
+                    <a href="{{ url_for('crop_calendar') }}" class="btn btn-outline-success">View Calendar</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h5 class="card-title">Market Analysis</h5>
+                    <p class="card-text">Stay updated with daily market prices and trends for various agricultural commodities.</p>
+                    <a href="{{ url_for('market_analysis') }}" class="btn btn-outline-success">View Market</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="feature-card card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h5 class="card-title">Financial Management</h5>
+                    <p class="card-text">Track income, expenses, and manage your farm finances with detailed reports and charts.</p>
+                    <a href="{{ url_for('financial') }}" class="btn btn-outline-success">Manage Finances</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold text-white mb-4">Ready to Modernize Your Farm?</h2>
+        <p class="lead text-white mb-4">Start using AgriSmart today and take your farming to the next level</p>
+        <a href="{{ url_for('land') }}" class="btn btn-light btn-lg">Get Started Now</a>
+    </div>
+</div>
+
+<div class="contact">
+    <ul>
+        <li><a href="mailto:karthikkharlapur@gmail.com">E-mail</a></li>
+        <li><a href="tel:+91 63612 56299">Phone</a></li>        
+    </ul>
+</div>
+
+{% endblock %}

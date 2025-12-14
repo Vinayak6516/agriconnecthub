@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Seed & Fertilizer Recommendations - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-seedling text-success"></i> Seed & Fertilizer Recommendations</h1>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Select Crop & Soil</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Crop Type</label>
+                        <select class="form-select" id="cropType" onchange="updateRecommendations()">
+                            <option value="Wheat">Wheat</option>
+                            <option value="Rice">Rice</option>
+                            <option value="Corn">Corn</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Potato">Potato</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Soil Type</label>
+                        <select class="form-select" id="soilType" onchange="updateRecommendations()">
+                            <option value="Clay">Clay</option>
+                            <option value="Sandy">Sandy</option>
+                            <option value="Loamy" selected>Loamy</option>
+                            <option value="Silty">Silty</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Season</label>
+                        <select class="form-select" id="season" onchange="updateRecommendations()">
+                            <option value="Kharif">Kharif (Monsoon)</option>
+                            <option value="Rabi">Rabi (Winter)</option>
+                            <option value="Zaid">Zaid (Summer)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-seedling"></i> Seed Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div id="seedRecommendations"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-leaf"></i> Fertilizer Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div id="fertilizerRecommendations"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const recommendations = {
+    Wheat: {
+        seeds: {
+            varieties: ['HD-2967', 'PBW-725', 'DBW-187', 'HD-3086'],
+            seedRate: '100-125 kg/hectare',
+            treatment: 'Treat seeds with fungicide (2.5g/kg) before sowing',
+            spacing: 'Row spacing: 20-23 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 120:60:40 kg/hectare',
+            split: [
+                '50% N + Full P & K at sowing',
+                '25% N at first irrigation (21 days)',
+                '25% N at second irrigation (40 days)'
+            ],
+            organic: 'Apply 10-12 tons FYM per hectare before sowing'
+        }
+    },
+    Rice: {
+        seeds: {
+            varieties: ['Pusa-44', 'IR-64', 'Swarna', 'MTU-1010'],
+            seedRate: '20-25 kg/hectare (transplanted), 60-80 kg/hectare (direct seeded)',
+            treatment: 'Soak seeds in water for 24 hours, treat with Carbendazim',
+            spacing: '20 x 15 cm for transplanting'
+        },
+        fertilizer: {
+            basal: 'NPK 120:60:40 kg/hectare',
+            split: [
+                '50% N + Full P & K at transplanting',
+                '25% N at tillering stage (3-4 weeks)',
+                '25% N at panicle initiation (6-7 weeks)'
+            ],
+            organic: 'Green manuring with Dhaincha or apply 10 tons FYM'
+        }
+    },
+    Corn: {
+        seeds: {
+            varieties: ['Pioneer-30V92', 'DHM-117', 'Monsanto DKC-9081', 'NK-6240'],
+            seedRate: '20-25 kg/hectare',
+            treatment: 'Treat with Imidacloprid for protection against insects',
+            spacing: 'Row spacing: 60 cm, Plant spacing: 20 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 150:75:40 kg/hectare',
+            split: [
+                '30% N + Full P & K at sowing',
+                '40% N at knee height stage (30 days)',
+                '30% N at tasseling stage (50 days)'
+            ],
+            organic: 'Apply 15-20 tons FYM per hectare'
+        }
+    },
+    Cotton: {
+        seeds: {
+            varieties: ['BG-II', 'RCH-2', 'Ankur-3028', 'Kaveri-285'],
+            seedRate: '1.25-1.5 kg/hectare (Hybrid), 5-6 kg/hectare (Regular)',
+            treatment: 'Treat with fungicide + insecticide combination',
+            spacing: 'Row spacing: 90 cm, Plant spacing: 60 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 120:60:60 kg/hectare',
+            split: [
+                '25% N + Full P & K at sowing',
+                '25% N at square formation (30 days)',
+                '25% N at flowering (60 days)',
+                '25% N at boll formation (90 days)'
+            ],
+            organic: 'Apply 10-12 tons FYM and use neem cake'
+        }
+    },
+    Sugarcane: {
+        seeds: {
+            varieties: ['Co-0238', 'Co-86032', 'CoJ-64', 'Co-0118'],
+            seedRate: '35,000-40,000 three-budded setts per hectare',
+            treatment: 'Dip setts in fungicide solution before planting',
+            spacing: 'Row spacing: 90-120 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 250:115:115 kg/hectare',
+            split: [
+                '25% N + Full P & K at planting',
+                '25% N after 30 days',
+                '25% N after 60 days',
+                '25% N after 90 days'
+            ],
+            organic: 'Apply 25 tons FYM per hectare'
+        }
+    },
+    Tomato: {
+        seeds: {
+            varieties: ['Pusa Ruby', 'Arka Vikas', 'Hisar Arun', 'Punjab Chhuhara'],
+            seedRate: '200-250 g/hectare for transplanting',
+            treatment: 'Treat seeds with Trichoderma or hot water treatment',
+            spacing: 'Row spacing: 60 cm, Plant spacing: 45 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 120:80:100 kg/hectare',
+            split: [
+                '50% N + Full P & K at transplanting',
+                '25% N at flowering stage',
+                '25% N at fruiting stage'
+            ],
+            organic: 'Apply 20-25 tons FYM and vermicompost'
+        }
+    },
+    Potato: {
+        seeds: {
+            varieties: ['Kufri Jyoti', 'Kufri Pukhraj', 'Kufri Chandramukhi', 'Kufri Badshah'],
+            seedRate: '2000-2500 kg/hectare',
+            treatment: 'Use certified disease-free seed tubers',
+            spacing: 'Row spacing: 60 cm, Plant spacing: 20 cm'
+        },
+        fertilizer: {
+            basal: 'NPK 180:80:100 kg/hectare',
+            split: [
+                '50% N + Full P & K at planting',
+                '25% N at earthing up (30 days)',
+                '25% N at tuber formation (45 days)'
+            ],
+            organic: 'Apply 20-25 tons FYM per hectare'
+        }
+    }
+};
+
+function updateRecommendations() {
+    const crop = document.getElementById('cropType').value;
+    const data = recommendations[crop];
+
+    document.getElementById('seedRecommendations').innerHTML = `
+        <h5 class="text-primary mb-3">Recommended Varieties</h5>
+        <div class="row mb-3">
+            ${data.seeds.varieties.map(variety => `
+                <div class="col-md-6 mb-2">
+                    <span class="badge bg-success">${variety}</span>
+                </div>
+            `).join('')}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">Seed Rate</th>
+                    <td>${data.seeds.seedRate}</td>
+                </tr>
+                <tr>
+                    <th>Spacing</th>
+                    <td>${data.seeds.spacing}</td>
+                </tr>
+                <tr>
+                    <th>Seed Treatment</th>
+                    <td>${data.seeds.treatment}</td>
+                </tr>
+            </table>
+        </div>
+    `;
+
+    document.getElementById('fertilizerRecommendations').innerHTML = `
+        <div class="alert alert-success">
+            <strong>Recommended NPK:</strong> ${data.fertilizer.basal}
+        </div>
+        <h6 class="mb-3">Application Schedule</h6>
+        <ol class="list-group list-group-numbered mb-3">
+            ${data.fertilizer.split.map(item => `<li class="list-group-item">${item}</li>`).join('')}
+        </ol>
+        <div class="alert alert-info">
+            <strong>Organic Fertilizer:</strong> ${data.fertilizer.organic}
+        </div>
+    `;
+}
+
+window.onload = updateRecommendations;
+</script>
+{% endblock %}

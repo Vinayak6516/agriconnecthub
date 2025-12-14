@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Government Schemes - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-landmark text-success"></i> Government Agricultural Schemes</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <div class="input-group">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search schemes...">
+                <button class="btn btn-success" onclick="filterSchemes()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="schemesList" class="row g-4"></div>
+</div>
+
+<script>
+const schemes = [
+    {
+        name: 'PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)',
+        description: 'Direct income support of ₹6,000 per year to all farmer families in three equal installments.',
+        eligibility: 'All landholding farmer families',
+        benefits: '₹2,000 every 4 months directly to bank account',
+        category: 'Financial Support'
+    },
+    {
+        name: 'Pradhan Mantri Fasal Bima Yojana (PMFBY)',
+        description: 'Crop insurance scheme providing financial support to farmers in case of crop failure.',
+        eligibility: 'All farmers growing notified crops',
+        benefits: 'Comprehensive risk coverage at low premium (2% for Kharif, 1.5% for Rabi)',
+        category: 'Insurance'
+    },
+    {
+        name: 'Soil Health Card Scheme',
+        description: 'Provides soil health cards to farmers with information on nutrient status and fertilizer recommendations.',
+        eligibility: 'All farmers',
+        benefits: 'Free soil testing and personalized fertilizer recommendations',
+        category: 'Soil Health'
+    },
+    {
+        name: 'Pradhan Mantri Krishi Sinchai Yojana (PMKSY)',
+        description: 'Aims to expand cultivated area under irrigation and improve water use efficiency.',
+        eligibility: 'Individual farmers, groups, cooperatives',
+        benefits: 'Financial assistance for irrigation infrastructure (up to 90% subsidy)',
+        category: 'Irrigation'
+    },
+    {
+        name: 'Kisan Credit Card (KCC)',
+        description: 'Provides adequate and timely credit to farmers for agricultural needs at concessional interest rates.',
+        eligibility: 'Farmers with land ownership or valid lease',
+        benefits: 'Credit up to ₹3 lakhs at 7% interest (4% with prompt repayment)',
+        category: 'Credit'
+    },
+    {
+        name: 'National Agriculture Market (e-NAM)',
+        description: 'Online trading platform for agricultural commodities to provide better price discovery.',
+        eligibility: 'All farmers',
+        benefits: 'Access to national market, transparent price discovery, online payment',
+        category: 'Marketing'
+    },
+    {
+        name: 'Paramparagat Krishi Vikas Yojana (PKVY)',
+        description: 'Promotes organic farming and soil health management.',
+        eligibility: 'Farmers willing to adopt organic farming',
+        benefits: '₹50,000 per hectare for 3 years for organic farming',
+        category: 'Organic Farming'
+    },
+    {
+        name: 'Agriculture Infrastructure Fund',
+        description: 'Provides medium to long-term debt financing for investment in agriculture infrastructure.',
+        eligibility: 'Farmers, FPOs, cooperatives, startups',
+        benefits: 'Loan up to ₹2 crores with 3% interest subvention',
+        category: 'Infrastructure'
+    },
+    {
+        name: 'Sub-Mission on Agricultural Mechanization',
+        description: 'Promotes farm mechanization to improve productivity and reduce drudgery.',
+        eligibility: 'Individual farmers, custom hiring centers',
+        benefits: 'Subsidy on purchase of agricultural machinery (40-50%)',
+        category: 'Mechanization'
+    },
+    {
+        name: 'National Horticulture Mission',
+        description: 'Promotes holistic growth of horticulture sector covering fruits, vegetables, flowers, spices.',
+        eligibility: 'Farmers growing horticultural crops',
+        benefits: 'Financial assistance for planting material, infrastructure (up to 40% cost)',
+        category: 'Horticulture'
+    },
+    {
+        name: 'Rashtriya Krishi Vikas Yojana (RKVY)',
+        description: 'State-specific schemes to boost agricultural productivity and farmer income.',
+        eligibility: 'Varies by state implementation',
+        benefits: 'Infrastructure development, technology adoption support',
+        category: 'Development'
+    },
+    {
+        name: 'Micro Irrigation Fund',
+        description: 'Promotes micro-irrigation (drip and sprinkler) to save water and improve efficiency.',
+        eligibility: 'All farmers',
+        benefits: 'Subsidy up to 55% for drip/sprinkler irrigation systems',
+        category: 'Irrigation'
+    }
+];
+
+function renderSchemes(schemesToShow) {
+    const html = schemesToShow.map(scheme => `
+        <div class="col-lg-6 scheme-card">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">${scheme.name}</h5>
+                    <small><span class="badge bg-light text-dark">${scheme.category}</span></small>
+                </div>
+                <div class="card-body">
+                    <p><strong>Description:</strong> ${scheme.description}</p>
+                    <p><strong>Eligibility:</strong> ${scheme.eligibility}</p>
+                    <div class="alert alert-info mb-0">
+                        <strong>Benefits:</strong> ${scheme.benefits}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    document.getElementById('schemesList').innerHTML = html || '<div class="col-12 text-center"><p class="text-muted">No schemes found</p></div>';
+}
+
+function filterSchemes() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = schemes.filter(scheme => 
+        scheme.name.toLowerCase().includes(searchTerm) ||
+        scheme.description.toLowerCase().includes(searchTerm) ||
+        scheme.category.toLowerCase().includes(searchTerm)
+    );
+    renderSchemes(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        filterSchemes();
+    }
+});
+
+window.onload = () => renderSchemes(schemes);
+</script>
+{% endblock %}

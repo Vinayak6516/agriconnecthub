@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Calendar - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-calendar-alt text-success"></i> Crop Calendar</h1>
+
+    <div class="alert alert-info">
+        <strong>Crop Calendar Guide:</strong> Plan your agricultural activities throughout the year with planting and harvesting schedules for major crops.
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <select class="form-select" id="regionSelect" onchange="updateCalendar()">
+                <option value="North">North India</option>
+                <option value="South">South India</option>
+                <option value="East">East India</option>
+                <option value="West">West India</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover">
+            <thead class="table-success">
+                <tr>
+                    <th>Crop</th>
+                    <th>Season</th>
+                    <th>Sowing Time</th>
+                    <th>Harvesting Time</th>
+                    <th>Duration (Days)</th>
+                    <th>Best Soil</th>
+                </tr>
+            </thead>
+            <tbody id="calendarBody"></tbody>
+        </table>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <strong>Kharif Season</strong>
+                </div>
+                <div class="card-body">
+                    <p><strong>Period:</strong> June - October</p>
+                    <p><strong>Crops:</strong> Rice, Cotton, Soybean, Groundnut, Maize</p>
+                    <p class="mb-0"><small>Monsoon crops requiring warm weather</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <strong>Rabi Season</strong>
+                </div>
+                <div class="card-body">
+                    <p><strong>Period:</strong> November - March</p>
+                    <p><strong>Crops:</strong> Wheat, Barley, Mustard, Gram, Peas</p>
+                    <p class="mb-0"><small>Winter crops requiring cool weather</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <strong>Zaid Season</strong>
+                </div>
+                <div class="card-body">
+                    <p><strong>Period:</strong> March - June</p>
+                    <p><strong>Crops:</strong> Cucumber, Watermelon, Muskmelon, Vegetables</p>
+                    <p class="mb-0"><small>Summer crops between Rabi and Kharif</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const cropCalendar = [
+    { crop: 'Rice', season: 'Kharif', sowing: 'June-July', harvesting: 'October-November', duration: 120, soil: 'Clay/Loamy' },
+    { crop: 'Wheat', season: 'Rabi', sowing: 'November-December', harvesting: 'April-May', duration: 120, soil: 'Loamy' },
+    { crop: 'Cotton', season: 'Kharif', sowing: 'April-May', harvesting: 'October-December', duration: 180, soil: 'Black/Loamy' },
+    { crop: 'Sugarcane', season: 'Year-round', sowing: 'February-March', harvesting: 'December-March', duration: 365, soil: 'Loamy' },
+    { crop: 'Maize', season: 'Kharif', sowing: 'June-July', harvesting: 'September-October', duration: 90, soil: 'Loamy/Sandy' },
+    { crop: 'Soybean', season: 'Kharif', sowing: 'June-July', harvesting: 'October-November', duration: 90, soil: 'Clay/Loamy' },
+    { crop: 'Groundnut', season: 'Kharif', sowing: 'June-July', harvesting: 'October-November', duration: 120, soil: 'Sandy/Loamy' },
+    { crop: 'Mustard', season: 'Rabi', sowing: 'October-November', harvesting: 'February-March', duration: 120, soil: 'Loamy' },
+    { crop: 'Gram (Chickpea)', season: 'Rabi', sowing: 'October-November', harvesting: 'March-April', duration: 150, soil: 'Clay/Loamy' },
+    { crop: 'Barley', season: 'Rabi', sowing: 'November', harvesting: 'April', duration: 120, soil: 'Loamy/Sandy' },
+    { crop: 'Tomato', season: 'Rabi/Kharif', sowing: 'July-Aug/Nov-Dec', harvesting: 'Oct-Nov/Feb-Mar', duration: 90, soil: 'Loamy' },
+    { crop: 'Potato', season: 'Rabi', sowing: 'October-November', harvesting: 'January-February', duration: 90, soil: 'Loamy/Sandy' },
+    { crop: 'Onion', season: 'Rabi', sowing: 'November-December', harvesting: 'March-April', duration: 120, soil: 'Loamy' },
+    { crop: 'Watermelon', season: 'Zaid', sowing: 'February-March', harvesting: 'May-June', duration: 90, soil: 'Sandy/Loamy' },
+    { crop: 'Cucumber', season: 'Zaid', sowing: 'February-March', harvesting: 'April-May', duration: 60, soil: 'Loamy' }
+];
+
+function updateCalendar() {
+    const tbody = document.getElementById('calendarBody');
+    tbody.innerHTML = cropCalendar.map(crop => `
+        <tr>
+            <td><strong>${crop.crop}</strong></td>
+            <td><span class="badge ${
+                crop.season === 'Kharif' ? 'bg-success' : 
+                crop.season === 'Rabi' ? 'bg-warning text-dark' : 
+                crop.season === 'Zaid' ? 'bg-info' : 'bg-secondary'
+            }">${crop.season}</span></td>
+            <td>${crop.sowing}</td>
+            <td>${crop.harvesting}</td>
+            <td>${crop.duration} days</td>
+            <td>${crop.soil}</td>
+        </tr>
+    `).join('');
+}
+
+window.onload = updateCalendar;
+</script>
+{% endblock %}

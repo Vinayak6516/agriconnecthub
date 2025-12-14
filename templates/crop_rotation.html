@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Rotation - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-sync-alt text-success"></i> Crop Rotation Planner</h1>
+
+    <div class="alert alert-info">
+        <h5><i class="fas fa-info-circle"></i> What is Crop Rotation?</h5>
+        <p class="mb-0">Crop rotation is the practice of growing different types of crops in the same area across sequential seasons. It helps improve soil health, reduce pest problems, and optimize nutrient usage.</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Select Current Crop</h5>
+                </div>
+                <div class="card-body">
+                    <select class="form-select" id="currentCrop" onchange="updateRotation()">
+                        <option value="Wheat">Wheat</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Corn">Corn</option>
+                        <option value="Cotton">Cotton</option>
+                        <option value="Sugarcane">Sugarcane</option>
+                        <option value="Legumes">Legumes (Pulses)</option>
+                        <option value="Vegetables">Vegetables</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Benefits of Rotation</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Improves soil fertility</li>
+                        <li>Reduces pest and disease buildup</li>
+                        <li>Optimizes nutrient usage</li>
+                        <li>Reduces soil erosion</li>
+                        <li>Increases crop yield</li>
+                        <li>Reduces chemical dependency</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Recommended Rotation Pattern</h5>
+                </div>
+                <div class="card-body">
+                    <div id="rotationPattern"></div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Why This Rotation Works</h5>
+                </div>
+                <div class="card-body">
+                    <div id="rotationBenefits"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const rotationPlans = {
+    Wheat: {
+        pattern: [
+            { season: 'Year 1 - Rabi', crop: 'Wheat', color: '#ffc107' },
+            { season: 'Year 1 - Kharif', crop: 'Soybean/Pulses', color: '#28a745' },
+            { season: 'Year 2 - Rabi', crop: 'Mustard', color: '#fd7e14' },
+            { season: 'Year 2 - Kharif', crop: 'Cotton', color: '#17a2b8' },
+            { season: 'Year 3 - Rabi', crop: 'Wheat', color: '#ffc107' }
+        ],
+        benefits: [
+            'Legumes fix nitrogen in soil, reducing fertilizer need for wheat',
+            'Mustard breaks pest cycles of wheat',
+            'Cotton provides deep root system to break soil compaction',
+            'Diverse root depths improve soil structure'
+        ]
+    },
+    Rice: {
+        pattern: [
+            { season: 'Year 1 - Kharif', crop: 'Rice', color: '#28a745' },
+            { season: 'Year 1 - Rabi', crop: 'Wheat', color: '#ffc107' },
+            { season: 'Year 2 - Kharif', crop: 'Pulses (Moong)', color: '#6f42c1' },
+            { season: 'Year 2 - Rabi', crop: 'Potato', color: '#dc3545' },
+            { season: 'Year 3 - Kharif', crop: 'Rice', color: '#28a745' }
+        ],
+        benefits: [
+            'Wheat helps drain excess moisture from rice fields',
+            'Pulses add nitrogen to soil',
+            'Potato breaks disease cycles',
+            'Varied water requirements prevent soil degradation'
+        ]
+    },
+    Corn: {
+        pattern: [
+            { season: 'Year 1', crop: 'Corn', color: '#ffc107' },
+            { season: 'Year 2', crop: 'Soybean', color: '#28a745' },
+            { season: 'Year 3', crop: 'Wheat', color: '#fd7e14' },
+            { season: 'Year 4', crop: 'Corn', color: '#ffc107' }
+        ],
+        benefits: [
+            'Soybean fixes nitrogen depleted by corn',
+            'Different root structures improve soil health',
+            'Wheat provides ground cover reducing erosion',
+            'Breaks pest and disease cycles effectively'
+        ]
+    },
+    Cotton: {
+        pattern: [
+            { season: 'Year 1', crop: 'Cotton', color: '#17a2b8' },
+            { season: 'Year 2', crop: 'Sorghum', color: '#6c757d' },
+            { season: 'Year 3', crop: 'Legumes', color: '#28a745' },
+            { season: 'Year 4', crop: 'Cotton', color: '#17a2b8' }
+        ],
+        benefits: [
+            'Sorghum breaks cotton pest cycles',
+            'Legumes restore soil nitrogen',
+            'Varied irrigation needs prevent soil issues',
+            'Improves soil organic matter'
+        ]
+    },
+    Sugarcane: {
+        pattern: [
+            { season: 'Year 1-2', crop: 'Sugarcane (Ratoon)', color: '#198754' },
+            { season: 'Year 3', crop: 'Legumes (Pulses)', color: '#6f42c1' },
+            { season: 'Year 4', crop: 'Wheat', color: '#ffc107' },
+            { season: 'Year 5', crop: 'Vegetables', color: '#dc3545' }
+        ],
+        benefits: [
+            'Legumes restore nitrogen after heavy feeding sugarcane',
+            'Short duration crops allow soil recovery',
+            'Prevents soil exhaustion',
+            'Improves soil structure and fertility'
+        ]
+    },
+    Legumes: {
+        pattern: [
+            { season: 'Year 1', crop: 'Legumes (Pulses)', color: '#6f42c1' },
+            { season: 'Year 2', crop: 'Wheat/Rice', color: '#ffc107' },
+            { season: 'Year 3', crop: 'Corn', color: '#fd7e14' },
+            { season: 'Year 4', crop: 'Legumes', color: '#6f42c1' }
+        ],
+        benefits: [
+            'Cereals benefit from nitrogen fixed by legumes',
+            'Reduces fertilizer requirements significantly',
+            'Different nutrient demands optimize soil health',
+            'Excellent for sustainable farming'
+        ]
+    },
+    Vegetables: {
+        pattern: [
+            { season: 'Season 1', crop: 'Tomato/Pepper', color: '#dc3545' },
+            { season: 'Season 2', crop: 'Legumes (Beans)', color: '#28a745' },
+            { season: 'Season 3', crop: 'Leafy Greens', color: '#198754' },
+            { season: 'Season 4', crop: 'Root Vegetables', color: '#fd7e14' }
+        ],
+        benefits: [
+            'Prevents soil-borne disease buildup',
+            'Legumes add nitrogen for heavy feeders',
+            'Different root depths improve soil structure',
+            'Optimizes nutrient usage across seasons'
+        ]
+    }
+};
+
+function updateRotation() {
+    const crop = document.getElementById('currentCrop').value;
+    const plan = rotationPlans[crop];
+
+    const patternHtml = `
+        <div class="rotation-timeline">
+            ${plan.pattern.map((item, index) => `
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3" style="width: 40px;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                             style="width: 40px; height: 40px; background: ${item.color}; color: white; font-weight: bold;">
+                            ${index + 1}
+                        </div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="card">
+                            <div class="card-body py-2">
+                                <strong>${item.season}</strong> - ${item.crop}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+
+    const benefitsHtml = `
+        <ul class="mb-0">
+            ${plan.benefits.map(benefit => `<li>${benefit}</li>`).join('')}
+        </ul>
+    `;
+
+    document.getElementById('rotationPattern').innerHTML = patternHtml;
+    document.getElementById('rotationBenefits').innerHTML = benefitsHtml;
+}
+
+window.onload = updateRotation;
+</script>
+{% endblock %}

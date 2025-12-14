@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Plant Disease Detection - AgriSmart{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="fas fa-disease text-success"></i> Plant Disease Detection</h1>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Upload Plant Image</h5>
+                </div>
+                <div class="card-body">
+                    <form id="diseaseForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Select Image</label>
+                            <input type="file" class="form-control" id="imageInput" accept="image/*" required>
+                            <small class="text-muted">Upload a clear image of the affected plant part</small>
+                        </div>
+                        <div class="mb-3">
+                            <img id="imagePreview" src="" alt="" style="max-width: 100%; display: none;" class="rounded">
+                        </div>
+                        <button type="submit" class="btn btn-success w-100" id="analyzeBtn">
+                            <i class="fas fa-search"></i> Analyze Image
+                        </button>
+                    </form>
+                    <div id="loading" class="text-center mt-3" style="display: none;">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Analyzing image...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info mt-3">
+                <strong>Tips for best results:</strong>
+                <ul class="mb-0">
+                    <li>Take photos in good lighting</li>
+                    <li>Focus on the affected area</li>
+                    <li>Capture close-up shots</li>
+                    <li>Avoid blurry images</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div id="resultsCard" class="card shadow-sm" style="display: none;">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">Detection Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" id="demoAlert" style="display: none;">
+                        <i class="fas fa-info-circle"></i> <strong>Algorithm-Based Detection:</strong> Using image analysis algorithm to detect plant diseases.
+                    </div>
+
+                    <h4 class="text-danger" id="diseaseName"></h4>
+                    <p class="mb-3"><span class="badge bg-warning text-dark" id="confidence"></span></p>
+                    <p id="description"></p>
+
+                    <div class="mt-4">
+                        <h5 class="text-success"><i class="fas fa-medkit"></i> Treatment Recommendations</h5>
+                        <ol id="treatmentList" class="list-group list-group-numbered"></ol>
+                    </div>
+
+                    <div class="mt-4">
+                        <h5 class="text-info"><i class="fas fa-shield-alt"></i> Prevention Measures</h5>
+                        <ul id="preventionList" class="list-group"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="noResults" class="card shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-leaf fa-4x text-muted mb-3"></i>
+                    <p class="text-muted">Upload a plant image to detect diseases and get treatment recommendations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('imagePreview').src = e.target.result;
+            document.getElementById('imagePreview').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+document.getElementById('diseaseForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const imageInput = document.getElementById('imageInput');
+    if (!imageInput.files[0]) {
+        alert('Please select an image');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('image', imageInput.files[0]);
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('analyzeBtn').disabled = true;
+
+    try {
+        const response = await fetch('/api/detect-disease', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+            alert('Error: ' + data.error);
+            return;
+        }
+
+        document.getElementById('diseaseName').textContent = data.disease;
+        document.getElementById('confidence').textContent = data.confidence + ' Confidence';
+        document.getElementById('description').textContent = data.description;
+
+        document.getElementById('treatmentList').innerHTML = data.treatment.map(item => 
+            `<li class="list-group-item">${item}</li>`
+        ).join('');
+
+        document.getElementById('preventionList').innerHTML = data.prevention.map(item => 
+            `<li class="list-group-item">${item}</li>`
+        ).join('');
+
+        document.getElementById('demoAlert').style.display = data.demo ? 'block' : 'none';
+        document.getElementById('resultsCard').style.display = 'block';
+        document.getElementById('noResults').style.display = 'none';
+
+    } catch (error) {
+        alert('Error analyzing image');
+        console.error(error);
+    } finally {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('analyzeBtn').disabled = false;
+    }
+});
+</script>
+{% endblock %}
